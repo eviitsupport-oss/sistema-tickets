@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tickets</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<style>
+  :root {
+    /* ── Dashboard (claro/empresarial) ── */
+    --bg:       #f4f6fb;
+    --surface:  #ffffff;
+    --surface2: #f0f2f8;
+    --border:   rgba(0,0,0,0.08);
+    --text:     #1a1f36;
+    --muted:    #6b7494;
+    --accent:   #3b5bdb;
+    --accent2:  #4c6ef5;
+    --c1: #3b5bdb;
+    --c2: #d97706;
+    --c3: #16a34a;
+    --c4: #475569;
+
+    /* ── Sidebar (oscuro original) ── */
+    --sb-bg:      #13162a;
+    --sb-surface: #1a1e35;
+    --sb-border:  rgba(255,255,255,0.07);
+    --sb-text:    #e8eaf6;
+    --sb-muted:   #7b82a8;
+    --sb-accent:  #7b89ff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ─── SIDEBAR (oscuro original) ─── */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--sb-bg);
+    border-right: 1px solid var(--sb-border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 100;
+  }
+
+  .sidebar-brand {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--sb-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #5c6ef8, #8b5cf6);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .brand-icon svg { color: white; }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--sb-text);
+  }
+
+  .brand-name span { color: var(--sb-accent); }
+
+  .sidebar-nav { padding: 16px 12px; flex: 1; }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--sb-muted);
+    padding: 6px 8px;
+    margin-bottom: 4px;
+  }
+
+  .nav-link-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: var(--sb-muted);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 13.5px;
+    transition: all .2s;
+    margin-bottom: 2px;
+    cursor: pointer;
+  }
+
+  .nav-link-item:hover,
+  .nav-link-item.active {
+    background: var(--sb-surface);
+    color: var(--sb-text);
+  }
+
+  .nav-link-item.active .nav-icon { color: var(--sb-accent); }
+  .nav-link-item svg { flex-shrink: 0; }
+
+  .nav-sub { padding-left: 10px; overflow: hidden; max-height: 0; transition: max-height .3s ease; }
+  .nav-sub.open { max-height: 200px; }
+  .nav-sub .nav-link-item { font-size: 13px; padding: 7px 12px; }
+
+  .chevron { margin-left: auto; transition: transform .25s; }
+  .chevron.open { transform: rotate(90deg); }
+
+  .sidebar-footer { padding: 16px 12px; border-top: 1px solid var(--sb-border); }
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--sb-surface);
+    cursor: pointer;
+    transition: background .2s;
+  }
+
+  .user-card:hover { background: #1f2340; }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5c6ef8, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white; flex-shrink: 0;
+  }
+
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--sb-text); }
+  .user-role { font-size: 11px; color: var(--sb-muted); }
+
+  /* Dropdown sidebar oscuro */
+  .dropdown-dark {
+    background: var(--sb-surface) !important;
+    border: 1px solid var(--sb-border) !important;
+    border-radius: 10px !important;
+    padding: 6px !important;
+    min-width: 200px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.5) !important;
+  }
+
+  .dropdown-dark .dropdown-item {
+    color: var(--sb-text) !important;
+    border-radius: 6px; font-size: 13px; padding: 8px 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .dropdown-dark .dropdown-item:hover { background: var(--sb-bg) !important; }
+  .dropdown-dark .dropdown-divider { border-color: var(--sb-border) !important; margin: 4px 0; }
+
+  /* ─── MAIN ─── */
+  .main { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ─── TOPBAR (claro) ─── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title {
+    font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text);
+  }
+
+  .topbar-title svg { color: var(--accent); }
+  .topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--muted);
+    transition: all .2s; position: relative;
+  }
+
+  .icon-btn:hover { background: #e8ebf5; color: var(--text); }
+
+  .badge-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #ef4444; border: 2px solid var(--surface);
+  }
+
+  /* Dropdown topbar claro */
+  .dropdown-light {
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    padding: 6px !important;
+    min-width: 200px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.1) !important;
+  }
+
+  .dropdown-light .dropdown-item {
+    color: var(--text) !important;
+    border-radius: 6px; font-size: 13px; padding: 8px 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .dropdown-light .dropdown-item:hover { background: var(--surface2) !important; }
+  .dropdown-light .dropdown-divider { border-color: var(--border) !important; margin: 4px 0; }
+
+  .notif-item {
+    padding: 8px 12px; border-radius: 6px; font-size: 12.5px;
+    color: var(--text); display: flex; align-items: flex-start; gap: 8px;
+  }
+
+  .notif-item:hover { background: var(--surface2); }
+
+  .notif-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); margin-top: 5px; flex-shrink: 0;
+  }
+
+  /* ─── CONTENT ─── */
+  .content { padding: 28px; flex: 1; }
+
+  /* ─── STATS CARDS ─── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative; overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+  }
+
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.07); }
+
+  .stat-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+  }
+
+  .stat-card.c1::before { background: var(--c1); }
+  .stat-card.c2::before { background: var(--c2); }
+  .stat-card.c3::before { background: var(--c3); }
+  .stat-card.c4::before { background: var(--c4); }
+
+  .stat-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .stat-card.c1 .stat-icon { background: #eef1fd; color: var(--c1); }
+  .stat-card.c2 .stat-icon { background: #fef3e2; color: var(--c2); }
+  .stat-card.c3 .stat-icon { background: #dcfce7; color: var(--c3); }
+  .stat-card.c4 .stat-icon { background: #f1f5f9; color: var(--c4); }
+
+  .stat-label {
+    font-size: 11.5px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--muted); margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-size: 32px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1; color: var(--text);
+  }
+
+  .stat-footer {
+    margin-top: 12px; font-size: 11.5px; color: var(--muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* ─── TABLE CARD ─── */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .table-card-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .table-card-title {
+    font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text);
+  }
+
+  .table-card-title svg { color: var(--accent); }
+
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px;
+    color: var(--muted); font-size: 13px; width: 200px;
+    transition: border-color .2s;
+  }
+
+  .search-box input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: 'Sora', sans-serif;
+    font-size: 13px; width: 100%;
+  }
+
+  .search-box input::placeholder { color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    background: var(--surface2);
+    padding: 12px 16px; font-size: 11px; font-weight: 600;
+    letter-spacing: .8px; text-transform: uppercase;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  thead th:first-child { padding-left: 22px; }
+
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  tbody td {
+    padding: 13px 16px; font-size: 13.5px;
+    color: var(--text); vertical-align: middle;
+  }
+
+  tbody td:first-child { padding-left: 22px; }
+
+  .ticket-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--accent);
+    background: #eef1fd; padding: 3px 8px; border-radius: 5px;
+  }
+
+  .ticket-subject {
+    font-weight: 500; max-width: 200px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .client-name { display: flex; align-items: center; gap: 8px; }
+
+  .mini-avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #d0d7f7;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: var(--accent); flex-shrink: 0;
+  }
+
+  .mini-avatar.green { background: #dcfce7; color: #16a34a; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 11.5px; font-weight: 600;
+  }
+
+  .status-badge .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .badge-open      { background: #eef1fd; color: #3b5bdb; }
+  .badge-open .dot { background: #3b5bdb; }
+  .badge-pend      { background: #fef3e2; color: #b45309; }
+  .badge-pend .dot { background: #d97706; }
+  .badge-resolved  { background: #dcfce7; color: #15803d; }
+  .badge-resolved .dot { background: #16a34a; }
+
+  .date-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px; color: var(--muted);
+  }
+
+  .btn-new {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; background: var(--accent);
+    border: none; border-radius: 8px; color: white;
+    font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+    transition: opacity .2s, transform .15s;
+  }
+
+  .btn-new:hover { opacity: .88; transform: translateY(-1px); color: white; }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR (oscuro original) ═══ -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+    <i data-lucide="laptop" style="width:18px;height:18px;"></i>
+    </div>
+    <span class="brand-name">IT<span>Support</span></span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Principal</div>
+
+    <a href="/" class="nav-link-item active">
+      <i data-lucide="layout-dashboard" class="nav-icon" style="width:16px;height:16px;"></i>
+      Inicio
+    </a>
+
+    <div class="nav-label mt-3">Gestión</div>
+
+    <div class="nav-link-item" onclick="toggleMenu(this)">
+      <i data-lucide="ticket" class="nav-icon" style="width:16px;height:16px;"></i>
+      Tickets
+      <i data-lucide="chevron-right" class="chevron" style="width:14px;height:14px;"></i>
+    </div>
+
+    <div class="nav-sub" id="sub-tickets">
+      <a href="/entrada_tickets" class="nav-link-item">
+        <i data-lucide="inbox" style="width:14px;height:14px;"></i>
+        Entrada de tickets
+      </a>
+      <a href="/crear_ticket" class="nav-link-item">
+        <i data-lucide="plus-circle" style="width:14px;height:14px;"></i>
+        Crear Ticket
+      </a>
+    </div>
+
+    <a href="/empleado" class="nav-link-item">
+      <i data-lucide="users" class="nav-icon" style="width:16px;height:16px;"></i>
+      Empleados
+    </a>
+
+    <div class="nav-label mt-3">Sistema</div>
+
+    <a href="#" class="nav-link-item">
+      <i data-lucide="bar-chart-2" class="nav-icon" style="width:16px;height:16px;"></i>
+      Reportes
+    </a>
+
+    <a href="#" class="nav-link-item">
+      <i data-lucide="settings" class="nav-icon" style="width:16px;height:16px;"></i>
+      Configuración
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card dropdown" data-bs-toggle="dropdown">
+      <div class="avatar">AD</div>
+      <div class="user-info">
+        <div class="user-name">Administrador</div>
+        <div class="user-role">Admin • Online</div>
+      </div>
+      <i data-lucide="more-vertical" style="width:14px;height:14px;color:var(--sb-muted);"></i>
+    </div>
+    <ul class="dropdown-menu dropdown-dark mb-2">
+      <li>
+        <a class="dropdown-item" href="#">
+          <i data-lucide="user" style="width:14px;height:14px;"></i> Perfil
+        </a>
+      </li>
+      <li>
+        <a class="dropdown-item" href="#">
+          <i data-lucide="settings" style="width:14px;height:14px;"></i> Configuración
+        </a>
+      </li>
+      <li><hr class="dropdown-divider"></li>
+      <li>
+        <a class="dropdown-item text-danger" href="/logout">
+          <i data-lucide="log-out" style="width:14px;height:14px;"></i> Cerrar sesión
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══ MAIN (blanco empresarial) ═══ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title">
+      <i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>
+      Dashboard
+    </div>
+
+    <div class="topbar-actions">
+      <!-- Notificaciones -->
+      <div class="dropdown">
+        <div class="icon-btn" data-bs-toggle="dropdown" aria-expanded="false">
+          <i data-lucide="bell" style="width:16px;height:16px;"></i>
+          {% if notificaciones|length > 0 %}
+          <span class="badge-dot"></span>
+          {% endif %}
+        </div>
+        <ul class="dropdown-menu dropdown-light dropdown-menu-end" style="min-width:260px;">
+          <li style="padding:8px 12px 4px;">
+            <span style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;">
+              Notificaciones ({{notificaciones|length}})
+            </span>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          {% for n in notificaciones %}
+          <li>
+            <div class="notif-item">
+              <span class="notif-dot"></span>
+              <span>{{n.mensaje}}</span>
+            </div>
+          </li>
+          {% endfor %}
+          {% if not notificaciones %}
+          <li>
+            <div class="notif-item" style="color:var(--muted);">
+              <i data-lucide="check-circle" style="width:14px;height:14px;"></i>
+              Sin notificaciones nuevas
+            </div>
+          </li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <!-- Búsqueda rápida -->
+      <div class="icon-btn">
+        <i data-lucide="search" style="width:16px;height:16px;"></i>
+      </div>
+
+      <!-- Perfil -->
+      <div class="dropdown">
+        <div class="icon-btn" data-bs-toggle="dropdown" style="width:auto;padding:0 10px;gap:8px;display:flex;align-items:center;border-radius:20px;">
+          <div class="avatar" style="width:28px;height:28px;font-size:11px;">AD</div>
+          <span style="font-size:13px;font-weight:600;color:var(--text);">Admin</span>
+          <i data-lucide="chevron-down" style="width:14px;height:14px;color:var(--muted);"></i>
+        </div>
+        <ul class="dropdown-menu dropdown-light dropdown-menu-end">
+          <li>
+            <a class="dropdown-item" href="#">
+              <i data-lucide="user" style="width:14px;height:14px;"></i> Perfil
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="#">
+              <i data-lucide="settings" style="width:14px;height:14px;"></i> Configuración
+            </a>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <a class="dropdown-item text-danger" href="/logout">
+              <i data-lucide="log-out" style="width:14px;height:14px;"></i> Cerrar sesión
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- Stat Cards -->
+    <div class="stats-grid">
+      <div class="stat-card c1">
+        <div class="stat-icon">
+          <i data-lucide="folder-open" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-label">Abiertos</div>
+        <div class="stat-value">{{abiertos}}</div>
+        <div class="stat-footer">
+          <i data-lucide="trending-up" style="width:12px;height:12px;"></i>
+          Tickets activos
+        </div>
+      </div>
+
+      <div class="stat-card c2">
+        <div class="stat-icon">
+          <i data-lucide="clock" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-label">Pendientes</div>
+        <div class="stat-value">{{pendientes}}</div>
+        <div class="stat-footer">
+          <i data-lucide="alert-circle" style="width:12px;height:12px;"></i>
+          Requieren atención
+        </div>
+      </div>
+
+      <div class="stat-card c3">
+        <div class="stat-icon">
+          <i data-lucide="check-circle-2" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-label">Resueltos</div>
+        <div class="stat-value">{{resueltos}}</div>
+        <div class="stat-footer">
+          <i data-lucide="trending-up" style="width:12px;height:12px;"></i>
+          Cerrados exitosamente
+        </div>
+      </div>
+
+      <div class="stat-card c4">
+        <div class="stat-icon">
+          <i data-lucide="layers" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-label">Total Activos</div>
+        <div class="stat-value">{{total}}</div>
+        <div class="stat-footer">
+          <i data-lucide="activity" style="width:12px;height:12px;"></i>
+          En el sistema
+        </div>
+      </div>
+    </div>
+
+    <!-- Tickets Table -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <div class="table-card-title">
+          <i data-lucide="ticket" style="width:16px;height:16px;"></i>
+          Lista de Tickets
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="search-box">
+            <i data-lucide="search" style="width:13px;height:13px;flex-shrink:0;"></i>
+            <input type="text" placeholder="Buscar ticket...">
+          </div>
+          <a href="/crear_ticket" class="btn-new">
+            <i data-lucide="plus" style="width:14px;height:14px;"></i>
+            Nuevo Ticket
+          </a>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th><div style="display:flex;align-items:center;gap:6px;"><i data-lucide="hash" style="width:12px;height:12px;"></i> ID</div></th>
+            <th><div style="display:flex;align-items:center;gap:6px;"><i data-lucide="file-text" style="width:12px;height:12px;"></i> Asunto</div></th>
+            <th><div style="display:flex;align-items:center;gap:6px;"><i data-lucide="user" style="width:12px;height:12px;"></i> Cliente</div></th>
+            <th><div style="display:flex;align-items:center;gap:6px;"><i data-lucide="headphones" style="width:12px;height:12px;"></i> Agente</div></th>
+            <th><div style="display:flex;align-items:center;gap:6px;"><i data-lucide="tag" style="width:12px;height:12px;"></i> Estado</div></th>
+            <th><div style="display:flex;align-items:center;gap:6px;"><i data-lucide="calendar" style="width:12px;height:12px;"></i> Fecha</div></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+          <tr>
+            <td><span class="ticket-id">#{{t.id}}</span></td>
+            <td><span class="ticket-subject">{{t.titulo}}</span></td>
+            <td>
+              <div class="client-name">
+                <div class="mini-avatar">
+                  {{t.solicitante[:2]|upper if t.solicitante else 'CL'}}
+                </div>
+                {{t.solicitante}}
+              </div>
+            </td>
+            <td>
+              <div class="client-name">
+                <div class="mini-avatar green">
+                  {{t.agente[:2]|upper if t.agente else 'AG'}}
+                </div>
+                {{t.agente}}
+              </div>
+            </td>
+            <td>
+              <span class="status-badge badge-pend">
+                <span class="dot"></span>
+                Pendiente
+              </span>
+            </td>
+            <td><span class="date-text">{{t.fecha}}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  lucide.createIcons();
+
+  function toggleMenu(el) {
+    const sub = document.getElementById('sub-tickets');
+    const chevron = el.querySelector('.chevron');
+    sub.classList.toggle('open');
+    chevron.classList.toggle('open');
+  }
+
+  if (Notification.permission !== "granted") {
+    Notification.requestPermission();
+  }
+
+  setInterval(function(){
+    fetch("/notificaciones")
+      .then(r => r.json())
+      .then(data => {
+        if (data.length > 0) {
+          new Notification("Nuevo Ticket — DeskPro", {
+            body: data[0].mensaje,
+            icon: "https://cdn-icons-png.flaticon.com/512/906/906334.png"
+          });
+        }
+      });
+  }, 5000);
+</script>
+</body>
+</html>

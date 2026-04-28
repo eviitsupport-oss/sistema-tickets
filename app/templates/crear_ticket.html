@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HelpDesk Pro — Crear Ticket</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<style>
+  :root {
+    --sb-bg:      #0d0f1a;
+    --sb-surface: #13162a;
+    --sb-surface2:#1a1e35;
+    --sb-border:  rgba(255,255,255,0.07);
+    --sb-text:    #e8eaf6;
+    --sb-muted:   #7b82a8;
+    --accent:     #5c6ef8;
+    --accent2:    #7b89ff;
+    --bg:       #f0f2f7;
+    --surface:  #ffffff;
+    --surface2: #f8f9fc;
+    --border:   rgba(0,0,0,0.08);
+    --text:     #1a1d2e;
+    --muted:    #6b7280;
+    --blue:     #4f6bed;
+    --blue2:    #3d5bd9;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Sora', sans-serif; font-size: 14px; min-height: 100vh; }
+
+  /* SIDEBAR dark */
+  .sidebar { width: 240px; min-height: 100vh; background: var(--sb-bg); border-right: 1px solid var(--sb-border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100; }
+  .sidebar-brand { padding: 24px 20px 20px; border-bottom: 1px solid var(--sb-border); display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), #8b5cf6); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; color: var(--sb-text); }
+  .brand-name span { color: var(--accent2); }
+  .sidebar-nav { padding: 16px 12px; flex: 1; }
+  .nav-label { font-size: 10px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--sb-muted); padding: 6px 8px; margin-bottom: 4px; }
+  .nav-link-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: var(--sb-muted); text-decoration: none; font-weight: 500; font-size: 13.5px; transition: all .2s; margin-bottom: 2px; cursor: pointer; }
+  .nav-link-item:hover { background: var(--sb-surface2); color: var(--sb-text); }
+  .nav-link-item.active { background: var(--sb-surface2); color: var(--sb-text); }
+  .nav-link-item.active svg { color: var(--accent2); }
+  .nav-sub { padding-left: 10px; overflow: hidden; max-height: 0; transition: max-height .3s ease; }
+  .nav-sub.open { max-height: 200px; }
+  .nav-sub .nav-link-item { font-size: 13px; padding: 7px 12px; }
+  .chevron { margin-left: auto; transition: transform .25s; }
+  .chevron.open { transform: rotate(90deg); }
+  .sidebar-footer { padding: 16px 12px; border-top: 1px solid var(--sb-border); }
+  .user-card { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; background: var(--sb-surface2); cursor: pointer; transition: background .2s; }
+  .user-card:hover { background: #1f2340; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: white; flex-shrink: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--sb-text); }
+  .user-role { font-size: 11px; color: var(--sb-muted); }
+
+  /* MAIN light */
+  .main { margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; }
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; box-shadow: 0 1px 6px rgba(0,0,0,.05); }
+  .topbar-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--text); }
+  .topbar-title svg { color: var(--blue); }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .btn-back { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; text-decoration: none; transition: all .2s; }
+  .btn-back:hover { background: #eef0f7; color: var(--text); }
+  .btn-danger-outline { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: rgba(239,68,68,.06); border: 1px solid rgba(239,68,68,.2); border-radius: 8px; color: #dc2626; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; text-decoration: none; transition: all .2s; }
+  .btn-danger-outline:hover { background: rgba(239,68,68,.12); }
+
+  .content { padding: 40px 28px; flex: 1; display: flex; align-items: flex-start; justify-content: center; }
+  .form-wrapper { width: 100%; max-width: 640px; }
+  .page-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .page-icon { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, var(--blue), #8b5cf6); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .page-header-text h2 { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .page-header-text p  { font-size: 13px; color: var(--muted); }
+
+  .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,.07); }
+  .form-card-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--text); background: var(--surface2); }
+  .form-card-header svg { color: var(--blue); }
+  .form-card-body { padding: 26px 24px; }
+  .form-group { margin-bottom: 22px; }
+  .form-group:last-of-type { margin-bottom: 0; }
+
+  .field-label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-bottom: 8px; }
+  .field-input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; color: var(--text); font-family: 'Sora', sans-serif; font-size: 13.5px; outline: none; transition: border-color .2s, box-shadow .2s; }
+  .field-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(79,107,237,.1); }
+  .field-input::placeholder { color: #c0c4d4; }
+
+  .select-wrapper { position: relative; }
+  .select-wrapper select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 40px 11px 14px; color: var(--text); font-family: 'Sora', sans-serif; font-size: 13.5px; outline: none; appearance: none; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+  .select-wrapper select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(79,107,237,.1); }
+  .select-wrapper select option { background: var(--surface); color: var(--text); }
+  .select-wrapper select:disabled { opacity: 0.4; cursor: not-allowed; }
+  .select-arrow { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
+
+  .team-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .team-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); font-size: 12px; font-weight: 600; font-family: 'JetBrains Mono', monospace; cursor: pointer; transition: all .2s; }
+  .team-badge:hover { border-color: var(--blue); color: var(--blue); background: rgba(79,107,237,.06); }
+  .team-badge.selected { border-color: var(--blue); background: rgba(79,107,237,.1); color: var(--blue2); }
+
+  .step-row { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .step-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; border: 1.5px solid var(--border); color: var(--muted); background: var(--surface2); flex-shrink: 0; transition: all .25s; }
+  .step-dot.done { background: var(--blue); border-color: var(--blue); color: white; }
+  .step-dot.active { border-color: var(--blue); color: var(--blue); background: rgba(79,107,237,.08); }
+  .step-line { flex: 1; height: 1px; background: var(--border); }
+  .step-line.done { background: var(--blue); }
+  .step-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .step-label.active { color: var(--text); }
+
+  .employee-preview { display: none; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 14px; background: rgba(79,107,237,.05); border: 1px solid rgba(79,107,237,.15); border-radius: 8px; font-size: 13px; }
+  .employee-preview.show { display: flex; }
+  .preview-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; flex-shrink: 0; }
+  .preview-name { font-weight: 600; color: var(--text); }
+  .preview-id   { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+  .team-selected-info { display: none; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 12px; background: rgba(79,107,237,.05); border: 1px solid rgba(79,107,237,.15); border-radius: 8px; font-size: 12.5px; color: var(--blue2); font-weight: 600; }
+  .team-selected-info.show { display: flex; }
+
+  .form-divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  .ticket-preview-strip { margin-top: 20px; padding: 14px 16px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; display: none; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted); }
+  .ticket-preview-strip.show { display: flex; }
+  .strip-icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(79,107,237,.1); display: flex; align-items: center; justify-content: center; color: var(--blue); flex-shrink: 0; }
+  .strip-text span { color: var(--text); font-weight: 600; }
+
+  .form-footer { padding: 18px 24px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface2); }
+  .btn-submit { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; background: var(--blue); border: none; border-radius: 9px; color: white; font-family: 'Sora', sans-serif; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: opacity .2s, transform .15s; }
+  .btn-submit:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-logout { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; background: rgba(239,68,68,.06); border: 1px solid rgba(239,68,68,.2); border-radius: 9px; color: #dc2626; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; transition: all .2s; }
+  .btn-logout:hover { background: rgba(239,68,68,.12); }
+
+  .select-locked-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+  .no-teams-hint { font-size: 12.5px; color: var(--muted); padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; gap: 6px; }
+  .field-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .field-hint { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+  .char-count { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+  .dropdown-dark { background: var(--sb-surface2) !important; border: 1px solid var(--sb-border) !important; border-radius: 10px !important; padding: 6px !important; box-shadow: 0 12px 32px rgba(0,0,0,.5) !important; }
+  .dropdown-dark .dropdown-item { color: var(--sb-text) !important; border-radius: 6px; font-size: 13px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; }
+  .dropdown-dark .dropdown-item:hover { background: var(--sb-bg) !important; }
+  .dropdown-dark .dropdown-divider { border-color: var(--sb-border) !important; margin: 4px 0; }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i data-lucide="headphones" style="width:18px;height:18px;color:white;"></i></div>
+    <span class="brand-name">Desk<span>Pro</span></span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Principal</div>
+    <a href="/" class="nav-link-item"><i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i> Inicio</a>
+    <div class="nav-label mt-3">Gestión</div>
+    <div class="nav-link-item" onclick="toggleMenu(this)" style="color:var(--sb-text);">
+      <i data-lucide="ticket" style="width:16px;height:16px;color:var(--accent2);"></i>
+      Tickets
+      <i data-lucide="chevron-right" class="chevron open" style="width:14px;height:14px;"></i>
+    </div>
+    <div class="nav-sub open" id="sub-tickets">
+      <a href="/entrada_tickets" class="nav-link-item"><i data-lucide="inbox" style="width:14px;height:14px;"></i> Entrada de tickets</a>
+      <a href="/crear_ticket" class="nav-link-item active"><i data-lucide="plus-circle" style="width:14px;height:14px;"></i> Crear Ticket</a>
+    </div>
+    <a href="/empleado" class="nav-link-item"><i data-lucide="users" style="width:16px;height:16px;"></i> Empleados</a>
+    <div class="nav-label mt-3">Sistema</div>
+    <a href="#" class="nav-link-item"><i data-lucide="bar-chart-2" style="width:16px;height:16px;"></i> Reportes</a>
+    <a href="#" class="nav-link-item"><i data-lucide="settings" style="width:16px;height:16px;"></i> Configuración</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card dropdown" data-bs-toggle="dropdown">
+      <div class="avatar">AD</div>
+      <div class="user-info"><div class="user-name">Administrador</div><div class="user-role">Admin • Online</div></div>
+      <i data-lucide="more-vertical" style="width:14px;height:14px;color:var(--sb-muted);"></i>
+    </div>
+    <ul class="dropdown-menu dropdown-dark mb-2">
+      <li><a class="dropdown-item" href="#"><i data-lucide="user" style="width:14px;height:14px;"></i> Perfil</a></li>
+      <li><a class="dropdown-item" href="#"><i data-lucide="settings" style="width:14px;height:14px;"></i> Configuración</a></li>
+      <li><hr class="dropdown-divider"></li>
+      <li><a class="dropdown-item text-danger" href="/logout"><i data-lucide="log-out" style="width:14px;height:14px;"></i> Cerrar sesión</a></li>
+    </ul>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title"><i data-lucide="plus-circle" style="width:18px;height:18px;"></i> Crear Ticket</div>
+    <div class="topbar-actions">
+      <a href="/entrada_tickets" class="btn-back"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Volver</a>
+      <a href="/logout" class="btn-danger-outline"><i data-lucide="log-out" style="width:14px;height:14px;"></i> Salir del sistema</a>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="form-wrapper">
+      <div class="page-header">
+        <div class="page-icon"><i data-lucide="ticket" style="width:26px;height:26px;color:white;"></i></div>
+        <div class="page-header-text">
+          <h2>Nuevo Ticket de Soporte</h2>
+          <p>Selecciona tu equipo y empleado para registrar el ticket.</p>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-header"><i data-lucide="file-plus" style="width:16px;height:16px;"></i> Datos del Ticket</div>
+        <div class="form-card-body">
+          <form method="POST" action="/crear_ticket" id="ticketForm">
+
+            <div class="step-row" style="margin-bottom:28px;">
+              <div class="step-dot active" id="step1dot">1</div>
+              <span class="step-label active" id="step1label">Seleccionar team</span>
+              <div class="step-line" id="stepLine"></div>
+              <div class="step-dot" id="step2dot">2</div>
+              <span class="step-label" id="step2label">Seleccionar empleado</span>
+              <div class="step-line" id="stepLine2"></div>
+              <div class="step-dot" id="step3dot">3</div>
+              <span class="step-label" id="step3label">Título y envío</span>
+            </div>
+
+            <div class="form-group">
+              <div class="field-label"><i data-lucide="layers" style="width:11px;height:11px;"></i> Seleccionar Team</div>
+              <div class="team-badges" id="teamBadges">
+                {% if equipos %}
+                  {% for equipo in equipos %}
+                  <div class="team-badge" data-team="{{ equipo }}" onclick="selectTeam(this)">
+                    <i data-lucide="layers" style="width:12px;height:12px;"></i> {{ equipo }}
+                  </div>
+                  {% endfor %}
+                {% else %}
+                  <div class="no-teams-hint"><i data-lucide="info" style="width:13px;height:13px;"></i> No hay equipos registrados.</div>
+                {% endif %}
+              </div>
+              <input type="hidden" name="team" id="teamHidden">
+              <div class="team-selected-info" id="teamSelectedInfo">
+                <i data-lucide="check-circle" style="width:14px;height:14px;"></i>
+                <span id="teamSelectedText"></span>
+                <span style="color:var(--muted);font-weight:400;font-size:11px;margin-left:4px;">— ahora selecciona el empleado</span>
+              </div>
+            </div>
+
+            <div class="form-divider"></div>
+
+            <div class="form-group">
+              <div class="field-label"><i data-lucide="user" style="width:11px;height:11px;"></i> Empleado que reporta</div>
+              <div class="select-wrapper">
+                <select name="empleado" id="empleadoSelect" disabled onchange="previewEmpleado(this)">
+                  <option value="" disabled selected>— Primero selecciona un team —</option>
+                  {% for e in empleados %}
+                  <option value="{{ e.id }}"
+                    data-nombre="{{ e.nombre }} {{ e.apellido1 }}"
+                    data-iniciales="{{ e.nombre[:1]|upper }}{{ e.apellido1[:1]|upper }}"
+                    data-team="{{ e.cod_equipo }}">
+                    {{ e.nombre }} {{ e.apellido1 }} {{ e.apellido2 or '' }}
+                  </option>
+                  {% endfor %}
+                </select>
+                <span class="select-arrow"><i data-lucide="chevrons-up-down" style="width:14px;height:14px;"></i></span>
+              </div>
+              <div class="select-locked-hint" id="selectHint"><i data-lucide="lock" style="width:11px;height:11px;"></i> Selecciona un team primero</div>
+              <div class="employee-preview" id="empPreview">
+                <div class="preview-avatar" id="previewAvatar">--</div>
+                <div><div class="preview-name" id="previewName"></div><div class="preview-id">Empleado seleccionado</div></div>
+                <i data-lucide="check-circle" style="width:16px;height:16px;color:#16a34a;margin-left:auto;"></i>
+              </div>
+            </div>
+
+            <div class="form-divider"></div>
+
+            <div class="form-group">
+              <div class="field-label"><i data-lucide="file-text" style="width:11px;height:11px;"></i> Título del problema</div>
+              <input type="text" name="titulo" id="tituloInput" class="field-input"
+                placeholder="Ej: Error al iniciar sesión en el sistema..."
+                maxlength="120" required oninput="updateCharCount(this)" autocomplete="off">
+              <div class="field-footer">
+                <span class="field-hint"><i data-lucide="info" style="width:11px;height:11px;"></i> Describe el problema de forma breve y clara</span>
+                <span class="char-count" id="charCount">0 / 120</span>
+              </div>
+            </div>
+
+            <div class="ticket-preview-strip" id="previewStrip">
+              <div class="strip-icon"><i data-lucide="ticket" style="width:15px;height:15px;"></i></div>
+              <div class="strip-text">
+                Team: <span id="stripTeam">—</span> •
+                Empleado: <span id="stripEmpleado">—</span> •
+                Estado: <span style="color:#d97706;font-weight:600;">Pendiente</span>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div class="form-footer">
+          <button type="submit" form="ticketForm" class="btn-submit"><i data-lucide="send" style="width:15px;height:15px;"></i> Enviar Ticket</button>
+          <a href="/logout" class="btn-logout"><i data-lucide="log-out" style="width:14px;height:14px;"></i> Salir del sistema</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  lucide.createIcons();
+
+  function toggleMenu(el) {
+    const sub = document.getElementById('sub-tickets');
+    const chevron = el.querySelector('.chevron');
+    sub.classList.toggle('open'); chevron.classList.toggle('open');
+  }
+
+  function updateCharCount(input) {
+    document.getElementById('charCount').textContent = `${input.value.length} / ${input.maxLength}`;
+  }
+
+  let allOptions = [];
+  window.addEventListener('DOMContentLoaded', () => {
+    const sel = document.getElementById('empleadoSelect');
+    Array.from(sel.options).forEach(opt => { if (opt.value) allOptions.push(opt.cloneNode(true)); });
+    lucide.createIcons();
+  });
+
+  function selectTeam(badge) {
+    document.querySelectorAll('.team-badge').forEach(b => b.classList.remove('selected'));
+    badge.classList.add('selected');
+    const team = badge.dataset.team;
+    document.getElementById('teamHidden').value = team;
+    document.getElementById('teamSelectedText').textContent = `Team: ${team}`;
+    document.getElementById('teamSelectedInfo').classList.add('show');
+
+    document.getElementById('step1dot').className = 'step-dot done';
+    document.getElementById('step1dot').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    document.getElementById('stepLine').style.background = 'var(--blue)';
+    document.getElementById('step2dot').className = 'step-dot active';
+    document.getElementById('step2label').className = 'step-label active';
+
+    const select = document.getElementById('empleadoSelect');
+    select.disabled = false;
+    select.innerHTML = `<option value="" disabled selected>— Selecciona un empleado del team ${team} —</option>`;
+    const filtrados = allOptions.filter(opt => opt.dataset.team === team);
+    if (filtrados.length === 0) {
+      const e = document.createElement('option'); e.disabled = true; e.textContent = '— Sin empleados en este equipo —'; select.appendChild(e);
+    } else { filtrados.forEach(opt => select.appendChild(opt.cloneNode(true))); }
+
+    document.getElementById('empPreview').classList.remove('show');
+    document.getElementById('previewStrip').classList.remove('show');
+    document.getElementById('selectHint').style.display = 'none';
+    document.getElementById('stripTeam').textContent = team;
+    lucide.createIcons();
+  }
+
+  function previewEmpleado(select) {
+    const opt = select.options[select.selectedIndex];
+    if (!opt.value) return;
+    const nombre    = opt.dataset.nombre    || opt.text;
+    const iniciales = opt.dataset.iniciales || opt.text.substring(0, 2).toUpperCase();
+    document.getElementById('previewAvatar').textContent = iniciales;
+    document.getElementById('previewName').textContent   = nombre;
+    document.getElementById('empPreview').classList.add('show');
+    document.getElementById('stripEmpleado').textContent = nombre;
+    document.getElementById('previewStrip').classList.add('show');
+
+    document.getElementById('step2dot').className = 'step-dot done';
+    document.getElementById('step2dot').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    document.getElementById('stepLine2').style.background = 'var(--blue)';
+    document.getElementById('step3dot').className = 'step-dot active';
+    document.getElementById('step3label').className = 'step-label active';
+    lucide.createIcons();
+  }
+
+  document.getElementById('ticketForm').addEventListener('submit', function() {
+    document.getElementById('empleadoSelect').disabled = false;
+  });
+
+  if (Notification.permission !== "granted") Notification.requestPermission();
+  function mostrarNotificacion(mensaje) {
+    if (Notification.permission === "granted") new Notification("DeskPro — Nuevo Ticket", { body: mensaje });
+  }
+  setInterval(function () {
+    fetch("/ver_notificaciones").then(res => res.json()).then(data => { if (data.mensaje) mostrarNotificacion(data.mensaje); }).catch(() => {});
+  }, 5000);
+</script>
+</body>
+</html>
