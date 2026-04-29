@@ -2,7 +2,7 @@ import pymysql
 
 def conectar():
     return pymysql.connect(
-        host="localhost",
+        host="sql3.freesqldatabase.com",
         user="root",
         password="",
         database="dba_tickets",
